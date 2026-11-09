@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Form xmlns="http://v8.1c.ru/8.3/xcf/logform" xmlns:cfg="http://v8.1c.ru/8.1/data/enterprise/current-config" xmlns:v8="http://v8.1c.ru/8.1/data/core" xmlns:xs="http://www.w3.org/2001/XMLSchema" version="2.21">
+	<Title>
+		<v8:item>
+			<v8:lang>ru</v8:lang>
+			<v8:content>Настройка единого прайса MCP</v8:content>
+		</v8:item>
+	</Title>
+	<AutoTitle>false</AutoTitle>
+	<AutoCommandBar name="ФормаКоманднаяПанель" id="-1">
+		<Autofill>false</Autofill>
+	</AutoCommandBar>
+	<Events>
+		<Event name="OnCreateAtServer">ПриСозданииНаСервере</Event>
+	</Events>
+	<ChildItems>
+		<CommandBar name="КоманднаяПанель" id="1">
+			<ChildItems>
+				<Button name="СохранитьПрайс" id="2">
+					<Type>CommandBarButton</Type>
+					<CommandName>Form.Command.СохранитьПрайс</CommandName>
+					<DefaultButton>true</DefaultButton>
+					<ExtendedTooltip name="СохранитьПрайсРасширеннаяПодсказка" id="3"/>
+				</Button>
+			</ChildItems>
+		</CommandBar>
+		<LabelDecoration name="ОписаниеНастройки" id="4">
+			<Title formatted="false">
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Укажите UUID вида цен из списка price_types_list. Этот прайс будет использоваться для всех запросов цен через MCP.</v8:content>
+				</v8:item>
+			</Title>
+			<ContextMenu name="ОписаниеНастройкиКонтекстноеМеню" id="5"/>
+			<ExtendedTooltip name="ОписаниеНастройкиРасширеннаяПодсказка" id="6"/>
+		</LabelDecoration>
+		<InputField name="UUIDВидаЦен" id="7">
+			<DataPath>UUIDВидаЦен</DataPath>
+			<Title>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>UUID вида цен</v8:content>
+				</v8:item>
+			</Title>
+			<InputHint>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx</v8:content>
+				</v8:item>
+			</InputHint>
+			<ContextMenu name="UUIDВидаЦенКонтекстноеМеню" id="8"/>
+			<ExtendedTooltip name="UUIDВидаЦенРасширеннаяПодсказка" id="9"/>
+		</InputField>
+		<InputField name="СохраненныйПрайс" id="10">
+			<DataPath>СохраненныйПрайс</DataPath>
+			<Title>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Сохраненный прайс</v8:content>
+				</v8:item>
+			</Title>
+			<ReadOnly>true</ReadOnly>
+			<ContextMenu name="СохраненныйПрайсКонтекстноеМеню" id="11"/>
+			<ExtendedTooltip name="СохраненныйПрайсРасширеннаяПодсказка" id="12"/>
+		</InputField>
+	</ChildItems>
+	<Attributes>
+		<Attribute name="Объект" id="1">
+			<Type>
+				<v8:Type>cfg:DataProcessorObject.unf_ЧтениеДанных</v8:Type>
+			</Type>
+			<MainAttribute>true</MainAttribute>
+		</Attribute>
+		<Attribute name="UUIDВидаЦен" id="2">
+			<Type>
+				<v8:Type>xs:string</v8:Type>
+				<v8:StringQualifiers>
+					<v8:Length>36</v8:Length>
+					<v8:AllowedLength>Variable</v8:AllowedLength>
+				</v8:StringQualifiers>
+			</Type>
+		</Attribute>
+		<Attribute name="СохраненныйПрайс" id="3">
+			<Type>
+				<v8:Type>xs:string</v8:Type>
+				<v8:StringQualifiers>
+					<v8:Length>0</v8:Length>
+					<v8:AllowedLength>Variable</v8:AllowedLength>
+				</v8:StringQualifiers>
+			</Type>
+		</Attribute>
+	</Attributes>
+	<Commands>
+		<Command name="СохранитьПрайс" id="1">
+			<Title>
+				<v8:item>
+					<v8:lang>ru</v8:lang>
+					<v8:content>Сохранить прайс</v8:content>
+				</v8:item>
+			</Title>
+			<Action>СохранитьПрайс</Action>
+		</Command>
+	</Commands>
+</Form>
