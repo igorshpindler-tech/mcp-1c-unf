@@ -1,0 +1,2 @@
+portal/docker/postgres/*.sh text eol=lf
+portal/Dockerfile text eol=lf

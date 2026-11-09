@@ -1,0 +1,11 @@
+node_modules
+dist
+public
+.env
+.env.*
+.secrets
+.git
+test
+README.md
+docker
+*.log

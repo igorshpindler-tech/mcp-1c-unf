@@ -3,3 +3,7 @@ runtime/
 __pycache__/
 .env
 *.py[cod]
+.secrets/
+portal/node_modules/
+portal/dist/
+portal/public/

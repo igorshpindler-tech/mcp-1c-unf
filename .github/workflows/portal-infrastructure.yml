@@ -1,0 +1,70 @@
+name: Portal infrastructure
+
+on:
+  push:
+    paths:
+      - 'portal/**'
+      - 'compose.yaml'
+      - '.env.example'
+      - '.gitattributes'
+      - 'scripts/init_portal_secrets.ps1'
+      - '.github/workflows/portal-infrastructure.yml'
+  pull_request:
+    paths:
+      - 'portal/**'
+      - 'compose.yaml'
+      - '.env.example'
+      - '.gitattributes'
+      - 'scripts/init_portal_secrets.ps1'
+      - '.github/workflows/portal-infrastructure.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate local database secrets
+        shell: pwsh
+        run: ./scripts/init_portal_secrets.ps1
+      - name: Validate Compose and start two containers
+        run: |
+          docker compose config --quiet
+          docker compose up -d --build --wait --wait-timeout 180
+      - name: Check app, database role and persistence
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(docker compose ps --services --status running | wc -l)" -eq 2
+          test -z "$(docker compose port db 5432 2>/dev/null || true)"
+          curl --fail --silent http://127.0.0.1:8080/ | grep -q 'id="root"'
+          curl --fail --silent http://127.0.0.1:8080/api/health/ready
+          docker compose exec -T db sh -c 'PGPASSWORD="$(cat /run/secrets/db_app_password)" psql -h 127.0.0.1 -U portal_app -d "$POSTGRES_DB" -v ON_ERROR_STOP=1' <<'SQL'
+          CREATE TABLE portal.infrastructure_probe (value text NOT NULL);
+          INSERT INTO portal.infrastructure_probe VALUES ('volume-survives-recreate');
+          SQL
+          docker compose stop db
+          test "$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:8080/api/health/ready)" = 503
+          curl --fail --silent http://127.0.0.1:8080/api/health/live
+          docker compose start db
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8080/api/health/ready; then break; fi
+            sleep 2
+          done
+          curl --fail --silent http://127.0.0.1:8080/api/health/ready
+          docker compose down
+          docker compose up -d --wait --wait-timeout 120
+          result=$(docker compose exec -T db sh -c 'PGPASSWORD="$(cat /run/secrets/db_app_password)" psql -h 127.0.0.1 -U portal_app -d "$POSTGRES_DB" -Atc "SELECT value FROM portal.infrastructure_probe"')
+          test "$result" = volume-survives-recreate
+      - name: Container diagnostics
+        if: always()
+        run: |
+          docker compose ps --all
+          docker compose logs --tail 100
+      - name: Stop containers, keep database volume
+        if: always()
+        run: docker compose down
